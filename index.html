@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGP Attributes – Detailed Explanation</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --primary-color: #0f172a; /* Slate 900 */
+            --secondary-color: #2563eb; /* Blue 600 */
+            --accent-color: #eff6ff; /* Blue 50 */
+            --text-main: #334155; /* Slate 700 */
+            --text-muted: #64748b; /* Slate 500 */
+            --bg-color: #f8fafc; /* Slate 50 */
+            --card-bg: #ffffff;
+            --code-bg: #1e293b; /* Slate 800 */
+            --code-text: #e2e8f0; /* Slate 200 */
+            --border-color: #e2e8f0;
+            --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+            --transition: all 0.3s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        /* ==========================================================================
+           TYPOGRAPHY & BASIC ELEMENTS
+           ========================================================================== */
+        h1, h2, h3, h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            margin-top: 1.5rem;
+            font-weight: 700;
+        }
+
+        h1 { font-size: 2.5rem; line-height: 1.2; text-align: center; margin-bottom: 1rem; }
+        h2 { font-size: 1.8rem; border-bottom: 2px solid var(--accent-color); padding-bottom: 0.5rem; margin-top: 2.5rem; }
+        h3 { font-size: 1.3rem; color: var(--secondary-color); }
+        
+        p { margin-bottom: 1rem; }
+        
+        ul, ol { margin-bottom: 1rem; margin-left: 1.5rem; }
+        li { margin-bottom: 0.5rem; }
+
+        strong { color: var(--primary-color); }
+
+        /* ==========================================================================
+           LAYOUT & STRUCTURE
+           ========================================================================== */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1s ease-out;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        /* ==========================================================================
+           SIDEBAR / TABLE OF CONTENTS
+           ========================================================================== */
+        .sidebar {
+            position: sticky;
+            top: 2rem;
+            height: max-content;
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        .sidebar h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            display: block;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            color: var(--secondary-color);
+            font-weight: 600;
+            transform: translateX(5px);
+        }
+
+        /* ==========================================================================
+           MAIN CONTENT AREA
+           ========================================================================== */
+        .content {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .section-block {
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s forwards;
+        }
+
+        /* ==========================================================================
+           TABLES
+           ========================================================================== */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 0 0 1px var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        tr:hover { background-color: #f8fafc; transition: background-color 0.2s; }
+        tr:last-child td { border-bottom: none; }
+
+        /* ==========================================================================
+           CODE BLOCKS & PREFORMATTED TEXT
+           ========================================================================== */
+        .code-container {
+            position: relative;
+            margin: 1.5rem 0;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.25rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        code {
+            font-family: var(--font-mono);
+        }
+
+        /* Inline code */
+        p code, li code {
+            background-color: #f1f5f9;
+            color: #be123c;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+        /* ==========================================================================
+           FOOTER
+           ========================================================================== */
+        footer {
+            background-color: var(--primary-color);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+
+        /* Essential requirement: Britannia font for footer */
+        .footer-text {
+            font-family: 'Britannia', Georgia, serif; 
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* ==========================================================================
+           ANIMATIONS
+           ========================================================================== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ==========================================================================
+           RESPONSIVE DESIGN (MOBILE/TABLET)
+           ========================================================================== */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { display: none; /* Hide sidebar on smaller screens */ }
+            h1 { font-size: 2rem; }
+            .content { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header class="header">
+        <h1>BGP Attributes</h1>
+        <p>Detailed Explanation (Simple and Beginner Friendly)</p>
+    </header>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <h3>Table of Contents</h3>
+            <nav id="toc">
+                <ul>
+                    <li><a href="#intro">1. Introduction to BGP</a></li>
+                    <li><a href="#weight">1. Weight Attribute</a></li>
+                    <li><a href="#local-pref">2. Local Preference</a></li>
+                    <li><a href="#as-path">3. AS Path Attribute</a></li>
+                    <li><a href="#origin">4. Origin Attribute</a></li>
+                    <li><a href="#med">5. MED Attribute</a></li>
+                    <li><a href="#next-hop">6. Next Hop Attribute</a></li>
+                    <li><a href="#community">7. Community Attribute</a></li>
+                    <li><a href="#atomic-agg">8. Atomic Aggregate</a></li>
+                    <li><a href="#viewing">Viewing BGP Attributes</a></li>
+                    <li><a href="#troubleshooting">Troubleshooting</a></li>
+                    <li><a href="#summary">Quick Summary</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+
+            <!-- Section: Introduction -->
+            <section id="intro" class="section-block" style="animation-delay: 0.1s;">
+                <h2>1. Introduction to BGP Attributes</h2>
+                <p>Border Gateway Protocol (BGP) is the routing protocol used on the Internet to exchange routing information between Autonomous Systems (AS).</p>
+                <p>When BGP advertises a route, it does not just send the network prefix. It also attaches attributes to that route. These BGP attributes contain important information that helps routers decide:</p>
+                <ul>
+                    <li>Which route is the best path</li>
+                    <li>How the route was learned</li>
+                    <li>Which AS the route passed through</li>
+                    <li>Where the route should be forwarded</li>
+                </ul>
+                <p><strong>In simple words:</strong> BGP attributes = Information attached to a route to help routers select the best path.</p>
+
+                <h3>BGP Attribute Categories</h3>
+                <p>BGP attributes are divided into four categories.</p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Attribute Type</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Well-known Mandatory</strong></td>
+                                <td>Must appear in every BGP update</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Well-known Discretionary</strong></td>
+                                <td>Recognized by all routers but not required</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Optional Transitive</strong></td>
+                                <td>May or may not appear, but passed to other routers</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Optional Non-Transitive</strong></td>
+                                <td>Not passed to other routers</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Important BGP Attributes</h3>
+                <p>The most important BGP attributes are: Weight, Local Preference, AS Path, Origin, MED, Next Hop, Community, and Atomic Aggregate.</p>
+            </section>
+
+            <!-- Section: Weight -->
+            <section id="weight" class="section-block" style="animation-delay: 0.2s;">
+                <h2>1. Weight Attribute</h2>
+                <h3>What is Weight?</h3>
+                <p>Weight is a Cisco proprietary attribute used to influence the outbound path selection on a router. It tells the router: <em>"Which path should I prefer to send traffic out?"</em></p>
+                <p><strong>Rule:</strong> The highest weight value wins.</p>
+                
+                <h4>Default values:</h4>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Route Source</th>
+                                <th>Weight</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Locally originated route</td>
+                                <td>32768</td>
+                            </tr>
+                            <tr>
+                                <td>Learned from neighbors</td>
+                                <td>0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Attribute Type</h3>
+                <p>Weight is Cisco proprietary. It is not part of the official BGP standard. It is local to the router and is not advertised to other routers.</p>
+
+                <h3>Role in Best Path Selection</h3>
+                <p>Weight is the first attribute checked in the BGP best path selection process. Order example:</p>
+                <ol>
+                    <li>Highest Weight</li>
+                    <li>Highest Local Preference</li>
+                    <li>Locally originated</li>
+                    <li>Shortest AS Path</li>
+                    <li>Lowest Origin</li>
+                    <li>Lowest MED</li>
+                    <li>eBGP over iBGP</li>
+                    <li>Lowest IGP metric</li>
+                </ol>
+
+                <h3>How it Appears in BGP Table</h3>
+                <p>Command: <code>show ip bgp</code></p>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>Network          Next Hop            Metric LocPrf Weight Path
+*> 10.10.10.0/24 192.168.1.1         0      100    200    65001 i
+*  10.10.10.0/24 192.168.2.1         0      100    100    65002 i</code></pre>
+                </div>
+                
+                <h4>Explanation:</h4>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Field</th><th>Meaning</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Network</strong></td><td>Destination prefix</td></tr>
+                            <tr><td><strong>Next Hop</strong></td><td>Router forwarding traffic</td></tr>
+                            <tr><td><strong>Weight</strong></td><td>Path preference</td></tr>
+                            <tr><td><strong>Path</strong></td><td>AS Path</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Router selects: <strong>Weight = 200 (best path)</strong></p>
+
+                <h3>Configuration</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>route-map SET-WEIGHT permit 10
+ set weight 200
+
+! Apply to neighbor:
+router bgp 65001
+ neighbor 192.168.1.2 route-map SET-WEIGHT in</code></pre>
+                </div>
+
+                <h3>Verification Commands</h3>
+                <ul>
+                    <li><code>show ip bgp</code></li>
+                    <li><code>show ip bgp &lt;network&gt;</code></li>
+                    <li><code>show ip bgp neighbors</code></li>
+                </ul>
+
+                <h3>Troubleshooting</h3>
+                <ul>
+                    <li><code>show ip bgp</code></li>
+                    <li><code>show ip bgp neighbors routes</code></li>
+                    <li><code>debug ip bgp updates</code></li>
+                </ul>
+            </section>
+
+            <!-- Section: Local Preference -->
+            <section id="local-pref" class="section-block" style="animation-delay: 0.3s;">
+                <h2>2. Local Preference</h2>
+                <h3>What is Local Preference?</h3>
+                <p>Local Preference tells routers inside an AS which exit point should be used. It influences outbound traffic from the AS.</p>
+                <p><strong>Rule:</strong> Highest Local Preference wins.</p>
+                <p><strong>Default value:</strong> 100</p>
+
+                <h3>Attribute Type</h3>
+                <p>Local Preference is a <strong>Well-known discretionary</strong> attribute.<br>
+                Meaning: Recognized by all BGP routers, but not required in every update.</p>
+
+                <h3>Best Path Influence</h3>
+                <p>Second step in BGP decision process. Order: 1. Weight → 2. Local Preference.</p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Path</th><th>Local Preference</th></tr></thead>
+                        <tbody>
+                            <tr><td>Path A</td><td>200</td></tr>
+                            <tr><td>Path B</td><td>100</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Router chooses Path A.</p>
+
+                <h3>BGP Table Example</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>Network          Next Hop            Metric LocPrf Weight Path
+*> 20.20.20.0/24 192.168.1.1         0      200    0      65002
+*  20.20.20.0/24 192.168.2.1         0      100    0      65003</code></pre>
+                </div>
+                <p>Best path: <strong>LocPrf = 200</strong></p>
+
+                <h3>Configuration</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>route-map SET-LOCALPREF permit 10
+ set local-preference 200
+
+! Apply:
+router bgp 65001
+ neighbor 10.1.1.2 route-map SET-LOCALPREF in</code></pre>
+                </div>
+
+                <h3>Verification</h3>
+                <ul>
+                    <li><code>show ip bgp</code></li>
+                    <li><code>show ip bgp &lt;network&gt;</code></li>
+                    <li><code>show ip bgp neighbors</code></li>
+                </ul>
+            </section>
+
+            <!-- Section: AS Path -->
+            <section id="as-path" class="section-block" style="animation-delay: 0.4s;">
+                <h2>3. AS Path Attribute</h2>
+                <h3>What is AS Path?</h3>
+                <p>AS Path records which Autonomous Systems a route passed through.<br>
+                Example: <code>65001 65002 65003</code><br>
+                Meaning: Route traveled through these AS numbers.</p>
+
+                <h3>Attribute Type</h3>
+                <p><strong>Well-known mandatory</strong>. This attribute must be included in every BGP update.</p>
+
+                <h3>Best Path Influence</h3>
+                <p><strong>Rule:</strong> Shortest AS Path wins.</p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Route</th><th>AS Path</th></tr></thead>
+                        <tbody>
+                            <tr><td>Route A</td><td>65001 65002</td></tr>
+                            <tr><td>Route B</td><td>65001 65002 65003</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Best path = Route A</p>
+
+                <h3>BGP Table Example</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>Network          Next Hop            Metric LocPrf Weight Path
+*> 30.30.30.0/24 192.168.1.1         0      100    0      65002
+*  30.30.30.0/24 192.168.2.1         0      100    0      65003 65004</code></pre>
+                </div>
+
+                <h3>Configuration (AS Path Prepending)</h3>
+                <p>Used for traffic engineering.</p>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>route-map PREPEND permit 10
+ set as-path prepend 65001 65001 65001
+
+! Apply:
+neighbor 10.1.1.2 route-map PREPEND out</code></pre>
+                </div>
+
+                <h3>Verification</h3>
+                <ul>
+                    <li><code>show ip bgp</code></li>
+                    <li><code>show ip bgp &lt;network&gt;</code></li>
+                    <li><code>show ip bgp regexp</code></li>
+                </ul>
+            </section>
+
+            <!-- Section: Origin -->
+            <section id="origin" class="section-block">
+                <h2>4. Origin Attribute</h2>
+                <h3>What is Origin?</h3>
+                <p>Origin tells how the route entered BGP.</p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>i</strong></td><td>IGP</td></tr>
+                            <tr><td><strong>e</strong></td><td>EGP</td></tr>
+                            <tr><td><strong>?</strong></td><td>Incomplete</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Attribute Type</h3>
+                <p><strong>Well-known mandatory</strong></p>
+
+                <h3>Best Path Rule</h3>
+                <p>Preference order: <strong>IGP (i) &gt; EGP (e) &gt; Incomplete (?)</strong></p>
+
+                <h3>Example</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>Network          Next Hop            Metric LocPrf Weight Path
+*> 40.40.40.0/24 192.168.1.1         0      100    0      65001 i
+*  40.40.40.0/24 192.168.2.1         0      100    0      65002 ?</code></pre>
+                </div>
+                <p>Best path = IGP</p>
+            </section>
+
+            <!-- Section: MED -->
+            <section id="med" class="section-block">
+                <h2>5. MED (Multi Exit Discriminator)</h2>
+                <h3>What is MED?</h3>
+                <p>MED tells another AS: <em>"Which entry point should you use to reach me?"</em></p>
+                <p><strong>Rule:</strong> Lowest MED wins</p>
+
+                <h3>Attribute Type</h3>
+                <p><strong>Optional non-transitive</strong>.<br>Meaning: Not required, and not passed beyond one AS.</p>
+
+                <h3>Example</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>Network          Next Hop            Metric LocPrf Weight Path
+*> 50.50.50.0/24 192.168.1.1         10     100    0      65002
+*  50.50.50.0/24 192.168.2.1         20     100    0      65002</code></pre>
+                </div>
+                <p>Best path = MED 10</p>
+
+                <h3>Configuration</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>route-map SET-MED permit 10
+ set metric 50
+
+! Apply:
+neighbor 192.168.1.2 route-map SET-MED out</code></pre>
+                </div>
+            </section>
+
+            <!-- Section: Next Hop -->
+            <section id="next-hop" class="section-block">
+                <h2>6. Next Hop Attribute</h2>
+                <h3>What is Next Hop?</h3>
+                <p>Next Hop tells the router: <em>"Where should I send the packet to reach this network?"</em></p>
+
+                <h3>Attribute Type</h3>
+                <p><strong>Well-known mandatory</strong></p>
+
+                <h3>Example</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>Network          Next Hop
+60.60.60.0/24    192.168.1.1</code></pre>
+                </div>
+                <p>Traffic forwarded to: <code>192.168.1.1</code></p>
+
+                <h3>Configuration</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>neighbor 10.1.1.2 next-hop-self</code></pre>
+                </div>
+                <p>Used in iBGP environments.</p>
+            </section>
+
+            <!-- Section: Community -->
+            <section id="community" class="section-block">
+                <h2>7. Community Attribute</h2>
+                <h3>What is Community?</h3>
+                <p>Community allows grouping of routes. Example: <code>100:10</code> or <code>200:20</code>.</p>
+                <p>Used for: Traffic policy, Route filtering, ISP control.</p>
+
+                <h3>Attribute Type</h3>
+                <p><strong>Optional transitive</strong>.<br>Meaning: Can pass across AS. Routers may ignore it.</p>
+
+                <h3>Configuration</h3>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>route-map SET-COMMUNITY permit 10
+ set community 100:10
+
+! Enable community:
+neighbor 10.1.1.2 send-community</code></pre>
+                </div>
+
+                <h3>Verification</h3>
+                <p><code>show ip bgp community</code></p>
+            </section>
+
+            <!-- Section: Atomic Aggregate -->
+            <section id="atomic-agg" class="section-block">
+                <h2>8. Atomic Aggregate</h2>
+                <h3>What is Atomic Aggregate?</h3>
+                <p>Atomic Aggregate indicates that: <em>"The route has been summarized and some path information may be missing."</em> This happens when routes are aggregated.</p>
+
+                <h3>Attribute Type</h3>
+                <p><strong>Well-known discretionary</strong></p>
+
+                <h3>Example</h3>
+                <p>When summarizing routes:</p>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>aggregate-address 100.10.0.0 255.255.0.0 summary-only</code></pre>
+                </div>
+                <p>BGP adds atomic aggregate attribute.</p>
+            </section>
+
+            <!-- Section: Viewing BGP Attributes -->
+            <section id="viewing" class="section-block">
+                <h2>Viewing BGP Attributes</h2>
+                
+                <h3>Show BGP Table</h3>
+                <p><code>show ip bgp</code></p>
+                <p>Example:</p>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>*> 10.1.1.0/24 192.168.1.1 0 100 0 65001 i</code></pre>
+                </div>
+                
+                <h4>Explanation:</h4>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>*></strong></td><td>Best route</td></tr>
+                            <tr><td><strong>Network</strong></td><td>Destination</td></tr>
+                            <tr><td><strong>Next Hop</strong></td><td>Forwarding router</td></tr>
+                            <tr><td><strong>Metric</strong></td><td>MED</td></tr>
+                            <tr><td><strong>LocPrf</strong></td><td>Local preference</td></tr>
+                            <tr><td><strong>Weight</strong></td><td>Weight</td></tr>
+                            <tr><td><strong>Path</strong></td><td>AS path</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Show Specific Network</h3>
+                <p><code>show ip bgp 10.1.1.0</code></p>
+                <p>Shows: All attributes, Path information, Next hop, AS path</p>
+
+                <h3>Show Neighbor Information</h3>
+                <p><code>show ip bgp neighbors</code></p>
+                <p>Displays: BGP state, Routes received, Routes sent</p>
+
+                <h3>View Detailed Route Information</h3>
+                <p><code>show ip bgp &lt;network&gt;</code></p>
+                <p>Example:</p>
+                <div class="code-container">
+                    <button class="copy-btn">Copy</button>
+<pre><code>BGP routing table entry for 10.10.10.0/24
+Paths: (2 available)
+  65002
+    192.168.1.1
+      Origin IGP, localpref 100, weight 0</code></pre>
+                </div>
+            </section>
+
+            <!-- Section: Troubleshooting -->
+            <section id="troubleshooting" class="section-block">
+                <h2>BGP Troubleshooting Commands</h2>
+                <p>Network engineers commonly use:</p>
+                <ul>
+                    <li><code>show ip bgp</code></li>
+                    <li><code>show ip bgp summary</code></li>
+                    <li><code>show ip bgp neighbors</code></li>
+                    <li><code>show ip bgp &lt;network&gt;</code></li>
+                    <li><code>show ip bgp regexp</code></li>
+                    <li><code>show ip bgp community</code></li>
+                </ul>
+                <p>Debug commands:</p>
+                <ul>
+                    <li><code>debug ip bgp updates</code></li>
+                    <li><code>debug ip bgp events</code></li>
+                </ul>
+            </section>
+
+            <!-- Section: Summary -->
+            <section id="summary" class="section-block">
+                <h2>Quick Summary of BGP Attributes</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Attribute</th>
+                                <th>Type</th>
+                                <th>Best Path Rule</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Weight</strong></td><td>Cisco Proprietary</td><td>Highest</td></tr>
+                            <tr><td><strong>Local Preference</strong></td><td>Well-known discretionary</td><td>Highest</td></tr>
+                            <tr><td><strong>AS Path</strong></td><td>Well-known mandatory</td><td>Shortest</td></tr>
+                            <tr><td><strong>Origin</strong></td><td>Well-known mandatory</td><td>IGP preferred</td></tr>
+                            <tr><td><strong>MED</strong></td><td>Optional non-transitive</td><td>Lowest</td></tr>
+                            <tr><td><strong>Next Hop</strong></td><td>Well-known mandatory</td><td>Reachable</td></tr>
+                            <tr><td><strong>Community</strong></td><td>Optional transitive</td><td>Policy based</td></tr>
+                            <tr><td><strong>Atomic Aggregate</strong></td><td>Well-known discretionary</td><td>Indicates summarization</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer Required Format -->
+    <footer>
+        <p class="footer-text">article is written by Ravi</p>
+    </footer>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Copy to Clipboard Functionality for Code Blocks
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            
+            copyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const codeBlock = button.nextElementSibling.innerText;
+                    
+                    navigator.clipboard.writeText(codeBlock).then(() => {
+                        // Visual feedback
+                        const originalText = button.innerText;
+                        button.innerText = 'Copied!';
+                        button.style.backgroundColor = 'rgba(74, 222, 128, 0.4)'; // Green tint
+                        
+                        setTimeout(() => {
+                            button.innerText = originalText;
+                            button.style.backgroundColor = 'rgba(255, 255, 255, 0.1)'; // Reset
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                    });
+                });
+            });
+
+            // 2. Dynamic Table of Contents (Intersection Observer)
+            const sections = document.querySelectorAll('section.section-block');
+            const navLinks = document.querySelectorAll('.sidebar nav ul li a');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px 0px -60% 0px', // Trigger when section hits upper part of screen
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Remove active class from all
+                        navLinks.forEach(link => link.classList.remove('active'));
+                        
+                        // Add active class to corresponding link
+                        const id = entry.target.getAttribute('id');
+                        const activeLink = document.querySelector(`.sidebar nav ul li a[href="#${id}"]`);
+                        if(activeLink) {
+                            activeLink.classList.add('active');
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // 3. Scroll Reveal Animation for sections
+            // Handled mostly by CSS animations (fadeUp), but we can re-trigger on scroll for polish
+            const revealElements = document.querySelectorAll('.section-block');
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.style.opacity = "1";
+                        entry.target.style.transform = "translateY(0)";
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+        });
+    </script>
+
+</body>
+</html>
